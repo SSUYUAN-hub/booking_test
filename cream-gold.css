@@ -1,0 +1,31 @@
+/* Cream / antique gold variant. Layout and interaction are shared with the green edition. */
+:root{--green:#876936;--dark:#4e3630;--muted:#796c5a;--line:#e6d8c1;--pale:#f3e9d7;--orange:#a47c43}
+body{background:#f8f5ee;color:var(--dark)}
+header{background:#fbf8f2;border-color:var(--line);box-shadow:none}
+.brand{color:#63462e}.brand span{color:#8a6b39}
+.header-note i{border-color:#d9c7a9}.demo-label{background:#f3e9d7;border-color:#e6d8c1;color:#7b5f31}
+.foot-art{color:#bca16e}
+.booking{background:#fffdfa;border-color:var(--line);box-shadow:0 14px 50px #74562d0a}
+.ref-banner{background:#f3e9d7;border-color:#e4d2b2}
+.service-card{background:#faf6ee;border-color:#e6d8c1}
+.option{background:#fffdfa}.option:has(input:checked){background:#f3e9d7;border-color:#987942;box-shadow:inset 0 0 0 1px #98794220}
+.steps li{color:#897b67}.steps .active b,.steps .done b{background:#8b6c39;border-color:#8b6c39;color:#fff}
+.calendar-header button{background:#fffdfa}
+.calendar button:not(:disabled):hover{background:#f3e9d7;border-color:#bea374}
+.calendar button[aria-pressed=true]{background:#8b6c39;color:#fff;box-shadow:0 3px 9px #87693628}
+.calendar button[aria-pressed=true]:hover{background:#785c2f;color:#fff}
+.calendar button:disabled{color:#c8bfaf}
+.times button{background:#fffdfa}.times button[aria-pressed=true]{background:#8b6c39;color:#fff;border-color:#785c2f;box-shadow:0 0 0 2px #e8dac0}
+.times button:disabled{color:#b9ae9b;background:#f5f0e7}
+.time-placeholder{background:#f8f3e9}
+.primary{background:#8b6c39;border-color:#8b6c39;color:#fff}.primary:hover{background:#73562c;border-color:#73562c}
+.back{background:#fffdfa;color:#79603b}
+.fields input:not([type=radio]),textarea{background:#fffefd;border-color:#deceb2;color:var(--dark)}
+input::placeholder,textarea::placeholder{color:#9b8b74}
+.concerns label{background:#fffdfa}.concerns label:has(input:checked){background:#f3e9d7;border-color:#987942;color:#705326}
+.review{background:#faf5eb}
+.notice{background:#f3e9d7;border-color:#b18b4c;color:#705a3b}
+.success-check{background:#f3e9d7;color:#876936}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline-color:#8c6731}
+#form-error{color:#a44635}
+@media(max-width:520px){.booking{box-shadow:none}}
