@@ -1,0 +1,127 @@
+/* 串接版補充樣式 */
+#store-select{width:100%;margin-top:6px;padding:10px 12px;border:1px solid #e4d2b2;border-radius:10px;background:#fffdfa;font:inherit;color:inherit}
+#store-select:focus-visible{outline:2px solid #8b6c39;outline-offset:2px}
+.panel fieldset+fieldset{margin-top:14px}
+.service-options .time-placeholder,.times .time-placeholder{margin:0}
+.success-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+#success-code{font-weight:600;letter-spacing:.02em}
+/* 面板內捲動：改成細的奶油金捲軸，取代 Windows 預設的灰色粗捲軸 */
+.panel,.success{scrollbar-width:thin;scrollbar-color:#d9c7a9 transparent}
+.panel::-webkit-scrollbar,.success::-webkit-scrollbar{width:6px}
+.panel::-webkit-scrollbar-track,.success::-webkit-scrollbar-track{background:transparent}
+.panel::-webkit-scrollbar-thumb,.success::-webkit-scrollbar-thumb{background:#d9c7a9;border-radius:6px}
+.panel::-webkit-scrollbar-thumb:hover,.success::-webkit-scrollbar-thumb:hover{background:#bca16e}
+.panel::-webkit-scrollbar-button{display:none;height:0}
+/* 第一步（門市／服務／人員）收緊間距，讓內容放得進一個畫面，不出現捲軸 */
+#screen-1>.sub{margin-bottom:10px}
+#screen-1 .service-card{padding:10px 14px;margin-bottom:10px}
+#screen-1 #store-select{margin-top:4px;padding:7px 10px}
+#screen-1 fieldset{margin-bottom:10px}
+#screen-1 fieldset+fieldset{margin-top:0}
+#screen-1 legend{margin-bottom:6px}
+#screen-1 .option{padding:9px 10px;min-height:0}
+#screen-1 .time-placeholder{padding:9px 12px}
+#screen-1 .prep{padding-top:10px}
+#screen-1 .prep p{margin:3px 0}
+/* 畫面較矮（一般筆電）時，第一步再收緊一些 */
+@media (max-height:760px){
+  #screen-1 h3{margin-bottom:2px}
+  #screen-1>.sub{margin-bottom:8px}
+  #screen-1 .service-card{padding:8px 12px;margin-bottom:8px}
+  #screen-1 #store-select{padding:6px 10px}
+  #screen-1 .option{padding:7px 10px}
+  #screen-1 .option strong{font-size:14px}
+  #screen-1 fieldset{margin-bottom:8px}
+  #screen-1 .prep{padding-top:8px}
+  #screen-1 .prep p{font-size:12.5px;line-height:1.5;margin:2px 0}
+}
+@media (max-height:760px){
+  /* 「完整預約說明」放到標題同一行右側 */
+  #screen-1 .prep{display:grid;grid-template-columns:1fr auto;column-gap:8px;align-items:baseline}
+  #screen-1 .prep strong{grid-column:1;grid-row:1}
+  #screen-1 .prep .instructions-trigger{grid-column:2;grid-row:1}
+  #screen-1 .prep p{grid-column:1 / -1}
+  #screen-1 #store-select{padding:4px 10px}
+  #screen-1 legend{margin-bottom:4px}
+}
+/* 寬螢幕才讓服務名稱維持一行；手機寬度允許換行，避免文字超出框外 */
+@media (max-height:760px) and (min-width:700px){
+  #screen-1 .option strong{white-space:nowrap}
+}
+/* 出生年月日可分別直接選取，手機不溢出欄位 */
+.birthday-field{min-width:0}
+.birthday-selects{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:6px;min-width:0}
+.birthday-selects select{width:100%;min-width:0;height:46px;border:1px solid #d8c5a5;border-radius:8px;padding:8px 6px;background:#fff;color:var(--dark);font:inherit;font-size:16px}
+.birthday-selects select:focus-visible{outline:2px solid #8b6c39;outline-offset:2px}
+@media(max-height:760px){.birthday-selects select{height:40px;padding:4px}}
+/* 資料步驟：取消通用 fieldset 間距，避免生日下拉選單增加整頁高度 */
+#screen-4 .fields fieldset{margin:0;padding:0;min-width:0}
+#screen-4 .fields fieldset+fieldset{margin-top:0}
+#screen-4 .fields legend{margin-bottom:4px;padding:0}
+@media(max-width:720px){
+  #screen-4 .fields{grid-template-columns:minmax(0,1fr);gap:8px;margin-bottom:0}
+  #screen-4>.sub{margin-bottom:10px}
+  #screen-4 .fields>label,#screen-4 .fields legend{font-size:13px;line-height:1.5}
+  #screen-4 .fields input:not([type=radio]){height:40px;margin-top:4px;padding:7px 10px}
+  #screen-4 .fields .gender{height:28px;gap:22px}
+  #screen-4 .birthday-selects select{height:40px;padding:6px}
+  #screen-4 .fields small{margin-top:2px;font-size:10px;line-height:1.3}
+}
+@media(max-width:720px) and (max-height:700px){
+  #screen-4>.sub{margin-bottom:6px}
+  #screen-4 .fields{gap:5px}
+  #screen-4 .fields legend{margin-bottom:2px}
+  #screen-4 .fields input:not([type=radio]){height:38px;margin-top:2px}
+  #screen-4 .birthday-selects select{height:38px}
+  #screen-4 .fields .gender{height:25px}
+}
+.birthday-open{display:block;width:100%;height:40px;text-align:left;border:1px solid #d8c5a5;border-radius:8px;padding:7px 10px;background:#fff;color:var(--dark);font-size:16px}
+.birthday-dialog{box-sizing:border-box;width:min(340px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:16px;border:1px solid #ddc9a7;border-radius:18px;background:#fffcf7;color:#594438;box-shadow:0 18px 60px #49342333;overflow:auto}
+.birthday-dialog::backdrop{background:#35291d55}
+.birthday-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.birthday-heading button{border:0;background:none;color:inherit;font-size:24px;padding:0 6px}
+.birthday-toolbar{display:grid;grid-template-columns:32px 1.3fr 1fr 32px;gap:6px;align-items:center}
+.birthday-toolbar select{min-width:0;width:100%;height:40px;border:1px solid #d8c5a5;border-radius:9px;background:white;color:inherit;padding:4px;font-size:16px}
+.birthday-toolbar button{height:34px;border:0;border-radius:50%;background:#8b6c39;color:white;font-size:22px}
+.birthday-toolbar button:disabled{opacity:.3}
+.birthday-week,.birthday-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}
+.birthday-week{font-size:12px;margin:12px 0 8px}
+.birthday-days button{aspect-ratio:1;border:1px solid #e9decc;border-radius:50%;background:#f7f1e7;color:#594438;font-size:14px;padding:0}
+.birthday-days button:hover:not(:disabled){background:#eee0c5}
+.birthday-days button[aria-pressed=true]{background:#8b6c39;color:white;border-color:#8b6c39}
+.birthday-days button:disabled{opacity:.3;cursor:default}
+.birthday-clear{margin-top:12px;border:1px solid #d8c5a5;background:white;color:inherit;border-radius:8px;padding:6px 12px}
+@media(max-height:700px){#screen-4 .birthday-open{height:38px}}
+/* 窄手機：服務名稱使用整列寬度，避免年齡與文字被切成多行。 */
+@media(max-width:430px){
+  #screen-1 #service-options{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+  #screen-1 #service-options .option{min-width:0;min-height:34px;padding:5px 10px;gap:8px;text-align:left}
+  #screen-1 #service-options .option strong{white-space:nowrap;font-size:13px;line-height:1.5}
+  #screen-1 #staff-options{gap:6px;flex-wrap:wrap}
+  #screen-1 #staff-options .option{flex:1 0 auto;min-width:0;padding:6px;gap:5px}
+  #screen-1 #staff-options .option strong{font-size:12px;line-height:1.5;white-space:nowrap}
+  #screen-1 .option input{margin:0;width:14px;height:14px}
+  #screen-1 fieldset{margin-bottom:6px}
+  #screen-1 .service-card{margin-bottom:6px;padding:7px 10px}
+  #screen-1>.sub{margin-bottom:6px}
+  #screen-1 .prep{padding-top:6px}
+  #screen-1 .prep p{font-size:11px;line-height:1.5}
+}
+/* 確認頁在手機保留同意欄位；壓縮留白而不裁切資料。 */
+@media(max-width:720px){
+  #screen-6 h3{margin:0 0 4px;font-size:19px}
+  #screen-6>.sub{margin:0 0 8px;font-size:12px;line-height:1.5}
+  #screen-6 .review{padding:3px 10px;margin:0 0 8px}
+  #screen-6 .review-row{min-height:26px;padding:4px 0;gap:8px;font-size:12px;line-height:1.4}
+  #screen-6 .review-row strong{font-size:12px;line-height:1.4;max-height:none;overflow:visible;overflow-wrap:anywhere}
+  #screen-6 .notice{margin:6px 0 10px;padding:8px 10px;font-size:12px;line-height:1.5}
+  #screen-6 .notice strong{display:none}
+  #screen-6 .notice p{margin:0}
+  #screen-6 .consent{font-size:12px;line-height:1.5;gap:8px;align-items:flex-start;padding:4px 0;margin:0}
+  #screen-6 .consent input{width:18px;height:18px;margin:1px 0 0;flex-shrink:0}
+}
+@media(max-width:720px) and (max-height:700px){
+  #screen-6>.sub{margin-bottom:6px}
+  #screen-6 .review-row{min-height:25px;padding:3px 0}
+  #screen-6 .notice{margin:6px 0;padding:6px 9px}
+}

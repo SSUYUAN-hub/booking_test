@@ -1,0 +1,1 @@
+window.APP_CONFIG = { ENV_LABEL: '展示版 DEMO', SHOW_CANCEL_BUTTON: false, REFERRAL_ORIGIN: 'H' };
