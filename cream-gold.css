@@ -1,3 +1,4 @@
+/* 奶油金主題色彩與裝飾；載入順序依 index.html，後載入樣式覆蓋前者。 */
 /* Cream / antique gold variant. Layout and interaction are shared with the green edition. */
 :root{--green:#876936;--dark:#4e3630;--muted:#796c5a;--line:#e6d8c1;--pale:#f3e9d7;--orange:#a47c43}
 body{background:#f8f5ee;color:var(--dark)}

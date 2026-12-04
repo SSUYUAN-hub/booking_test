@@ -18,7 +18,7 @@ const urlStore = (params.get('data') || '').trim();
 
 const state = { stores: [], services: [], store: null, service: null, staff: null, slots: new Map(), date: '', time: '', step: 1, result: null, submitting: false };
 
-// ---------- utils
+// ---------- 共用工具：日期採台灣時區，格式化欄位與錯誤提示
 const pad = n => String(n).padStart(2, '0');
 const dateKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const displayDate = key => { const [y, m, d] = key.split('-'); return `${y} 年 ${Number(m)} 月 ${Number(d)} 日`; };
@@ -26,6 +26,26 @@ const twToday = () => { const p = new Intl.DateTimeFormat('en-CA', { timeZone: '
 const parseKey = key => { const [y, m, d] = key.split('-').map(Number); return new Date(y, m - 1, d); };
 const setError = msg => { $('#form-error').textContent = msg || ''; return false; };
 const placeholder = text => { const p = document.createElement('p'); p.className = 'time-placeholder'; p.textContent = text; return p; };
+// 格式整理只處理可辨識的電話分隔符，不任意移除其他錯誤字元。
+function normalizePhone(value) {
+  return String(value).replace(/[０-９]/g, ch => String(ch.charCodeAt(0) - 0xFF10)).replace(/[\s()（）\-－]/g, '');
+}
+function validName(value) {
+  return value.length <= 50 && /^(?=.*[\p{Script=Han}\p{Script=Latin}])[\p{Script=Han}\p{Script=Latin}\p{M} ·・.'’\-]+$/u.test(value);
+}
+function validBirthday(value, today) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) && value >= '1900-01-01' && value <= today && dateKey(parseKey(value)) === value;
+}
+form.elements.phone.addEventListener('blur', () => { form.elements.phone.value = normalizePhone(form.elements.phone.value); });
+form.elements.customerName.addEventListener('blur', () => { form.elements.customerName.value = form.elements.customerName.value.trim(); });
+// 僅在本頁記憶體保留資料；不寫入網址、localStorage 或 sessionStorage。
+let hasEdits = false;
+form.addEventListener('input', () => { hasEdits = true; });
+form.addEventListener('change', () => { hasEdits = true; });
+form.addEventListener('click', event => { if (event.target.closest('#calendar button,#times button')) hasEdits = true; });
+window.addEventListener('beforeunload', event => {
+  if ((hasEdits || state.submitting) && !state.result) { event.preventDefault(); event.returnValue = ''; }
+});
 
 async function api(path, { query, body } = {}) {
   // 展示版完全使用記憶體資料，不呼叫 API、不保存個資。
@@ -49,14 +69,14 @@ function radioOption(name, value, title, checked) {
   span.append(strong); label.append(input, span); return label;
 }
 
-// ---------- header / banner
+// ---------- 頁首與推薦碼：解析網址，只展示推薦來源，不把前端判斷當授權
 if (CFG.ENV_LABEL) { $('#env-label').textContent = CFG.ENV_LABEL; $('#env-label').hidden = false; }
 $('#ref-code').textContent = refCode || '—';
 if (refInvalid) { $('#ref-title').textContent = '推薦連結無效'; $('#ref-description').textContent = '推薦碼格式不正確，請向推薦人取得正確的 QR Code。'; }
 else if (refCode) { $('#ref-title').textContent = '親友推薦預約'; $('#ref-description').textContent = `你是透過推薦連結進入（代碼 ${refCode}），請選擇方便的門市預約。`; }
 else { $('#ref-title').textContent = '線上預約'; $('#ref-description').textContent = '未帶推薦碼，將以一般預約送出。'; }
 
-// ---------- static fields
+// ---------- 表單初始化：足部困擾、生日選擇器與步驟列
 SYMPTOMS.forEach(([code, text]) => { const label = document.createElement('label'); const input = document.createElement('input'); input.type = 'checkbox'; input.name = 'concerns'; input.value = code; label.append(input, document.createTextNode(text)); $('#concerns').append(label); });
 const todayKey = dateKey(twToday());
 form.elements.birthday.max = todayKey; form.elements.birthday.min = '1900-01-01';
@@ -116,7 +136,7 @@ birthDialog.addEventListener('click', event => { const r = birthDialog.getBoundi
 birthDialog.addEventListener('close', () => birthOpen.focus({ preventScroll: true }));
 form.addEventListener('reset', () => { birthOpen.textContent = '請選擇出生日期'; });
 $('.steps').innerHTML = STEP_NAMES.map((s, i) => `<li><b>${i + 1}</b><span>${s}</span></li>`).join('');
-// ---------- step 1: store / service / staff
+// ---------- 第一步：門市 → 服務 → 人員；上游變更時清空相依選項
 async function loadStores() {
   try {
     const stores = await api('get_stores');
@@ -191,7 +211,7 @@ $('#staff-options').addEventListener('change', async e => {
   month = null; renderCalendar();
 });
 
-// ---------- step 2: calendar
+// ---------- 第二步：依當日 45 天範圍與可用時段產生日曆
 let month = null;
 function slotRange() { const start = twToday(); const end = new Date(start); end.setDate(end.getDate() + 44); return { start, end }; }
 function renderCalendar() {
@@ -230,7 +250,7 @@ function customer() {
   const d = new FormData(form);
   return {
     name: String(d.get('customerName') || '').trim(), gender: d.get('gender') || '', birthday: d.get('birthday') || '',
-    phone: String(d.get('phone') || '').replace(/[\s()-]/g, ''), email: String(d.get('email') || '').trim(),
+    phone: normalizePhone(d.get('phone') || ''), email: String(d.get('email') || '').trim(),
     problems: d.getAll('concerns'),
   };
 }
@@ -245,6 +265,7 @@ function payload() {
   if (refCode) { p.origin = CFG.REFERRAL_ORIGIN || 'H'; p.referral_code = refCode; }
   return p;
 }
+// 確認摘要以 textContent 放入使用者文字，避免將輸入解讀為 HTML。
 function renderReview() {
   const c = customer();
   const names = Object.fromEntries(SYMPTOMS);
@@ -258,7 +279,7 @@ function renderReview() {
   $('#review').replaceChildren(...rows.map(([k, v]) => { const row = document.createElement('div'); row.className = 'review-row'; const a = document.createElement('span'), b = document.createElement('strong'); a.textContent = k; b.textContent = v; row.append(a, b); return row; }));
 }
 
-// ---------- navigation
+// ---------- 步驟導覽與驗證：切換面板、保留填寫資料、送出前檢查
 function go(n) {
   state.step = n;
   for (let i = 1; i <= TOTAL; i++) $(`#screen-${i}`).hidden = i !== n;
@@ -281,26 +302,43 @@ function validate(step) {
     if (!state.staff) return setError('請選擇服務人員。');
     if (!state.slots.size) return setError('這位足評師近期沒有可預約的時段，請改選其他人員。');
   }
-  if (step === 2 && !state.date) return setError('請先選擇預約日期。');
-  if (step === 3 && !state.time) return setError('請先選擇預約時段。');
+  if (step === 2) {
+    if (!state.date) return setError('請先選擇預約日期。');
+    const { start, end } = slotRange();
+    if (state.date < dateKey(start) || state.date > dateKey(end) || !state.slots.has(state.date)) return setError('日期已不在可預約範圍，請重新選擇。');
+  }
+  if (step === 3) {
+    if (!state.time || !(state.slots.get(state.date) || []).includes(state.time)) return setError('請選擇有效的預約時段。');
+    if (new Date(`${state.date}T${state.time}:00+08:00`).getTime() <= Date.now()) return setError('此時段已過，請重新選擇日期與時段。');
+  }
   if (step === 4) {
     const c = customer();
     if (!c.name) { form.elements.customerName.focus(); return setError('請填寫姓名。'); }
-    if (!c.gender) return setError('請選擇性別。');
-    if (!c.birthday || c.birthday > todayKey) { birthOpen.focus(); return setError('請填寫有效的出生日期。'); }
+    if (!validName(c.name)) { form.elements.customerName.focus(); return setError('姓名限 50 字內的中文或英文字母，可含空格、中間點、連字號或撇號。'); }
+    if (!['M', 'F'].includes(c.gender)) return setError('請選擇性別。');
+    if (!validBirthday(c.birthday, dateKey(twToday()))) { birthOpen.focus(); return setError('請填寫有效的出生日期。'); }
     if (!/^(09\d{8}|0[2-8]\d{7,8})$/.test(c.phone)) { form.elements.phone.focus(); return setError('請填寫有效的台灣手機或市話。'); }
-    if (c.email && !form.elements.email.validity.valid) { form.elements.email.focus(); return setError('Email 格式不正確。'); }
+    if (c.email && (c.email.length > 100 || !form.elements.email.validity.valid)) { form.elements.email.focus(); return setError('Email 格式不正確。'); }
   }
+  if (step === 5 && customer().problems.some(code => !SYMPTOMS.some(([known]) => known === code))) return setError('足部困擾選項無效，請重新選擇。');
   if (step === TOTAL && !form.elements.consent.checked) return setError('請勾選資料使用同意事項。');
   return true;
 }
 
+// 最後一步才送出；submitting 防止連點造成重複請求。
 form.addEventListener('submit', async event => {
   event.preventDefault();
+  if (state.submitting) return;
+  if (state.step === TOTAL) {
+    // 重新跑所有步驟，包含跨日失效的日期；錯誤仍顯示於原本位置。
+    for (let n = 1; n <= TOTAL; n++) {
+      if (!validate(n)) { const message = $('#form-error').textContent; go(n); setError(message); return; }
+    }
+  }
   if (!validate(state.step)) return;
   if (state.step < TOTAL) { go(state.step + 1); return; }
   if (state.submitting) return;
-  state.submitting = true; $('#next').disabled = true; $('#next').textContent = '送出中…';
+  state.submitting = true; $('#back').disabled = true; $('#next').disabled = true; $('#next').textContent = '送出中…';
   try {
     const data = await api('add_reserve', { method: 'POST', body: payload() });
     state.result = { code: data.reserve_code, phone: customer().phone };
@@ -310,9 +348,9 @@ form.addEventListener('submit', async event => {
     $('#cancel-test').hidden = !CFG.SHOW_CANCEL_BUTTON;
     $('#success h2').focus({ preventScroll: true });
   } catch (e) {
-    setError(`預約未完成：${e.message}`);
+    setError(e.api ? `預約未完成：${e.message}` : '目前無法確認送出結果，資料已保留。請先聯絡門市確認，避免重複預約。');
   } finally {
-    state.submitting = false; $('#next').disabled = false; if (!form.hidden) $('#next').textContent = '送出預約';
+    state.submitting = false; $('#back').disabled = false; $('#next').disabled = false; if (!form.hidden) $('#next').textContent = '送出預約';
   }
 });
 
@@ -324,7 +362,7 @@ $('#cancel-test').onclick = async () => {
 };
 $('#restart').onclick = () => location.reload();
 
-// ---------- instructions dialog
+// ---------- 預約說明彈窗：關閉後將焦點還給開啟按鈕
 const dlg = document.createElement('dialog'); dlg.className = 'instructions-dialog'; dlg.setAttribute('aria-labelledby', 'instructions-title');
 dlg.innerHTML = '<div class="dialog-heading"><h2 id="instructions-title">完整預約說明</h2><button type="button" class="dialog-close" aria-label="關閉預約說明" autofocus>×</button></div><div class="dialog-content"><ol><li>為提供完整的專業評估服務，Dr.Foot 足部評估採預約制。</li><li>實際可預約日期與時段依門市安排。</li><li>單次評估費用：初評 3 歲以上未滿 15 歲 $300，15 歲以上 $500；複評 $200。</li><li>評估約需 30–50 分鐘，請預留充足時間。</li><li>請穿寬鬆衣褲；長褲需可拉至膝上約 10 公分，也可攜帶短褲。請攜帶常穿的鞋具供評估參考。</li><li>如有診斷書或 X 光檢查資料，可一併攜帶供足評師參考。</li><li>填寫的資料僅供預約聯繫與安排使用，不公開或另作他用。</li><li>此為展示版，不會傳送或保存資料，也不會成立真實預約。</li></ol></div><div class="dialog-actions"><button type="button" class="primary dialog-confirm">我了解了</button></div>';
 document.body.append(dlg);
@@ -335,7 +373,7 @@ dlg.querySelector('.dialog-confirm').onclick = () => dlg.close();
 dlg.addEventListener('click', e => { if (e.target === dlg) { const r = dlg.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dlg.close(); } });
 dlg.addEventListener('close', () => trigger.focus({ preventScroll: true }));
 
-// ---------- start
+// ---------- 啟動：顯示第一步並載入門市
 go(1);
 if (!refInvalid) loadStores();
 })();

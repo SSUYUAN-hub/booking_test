@@ -1,3 +1,4 @@
+/* 串接版表單元件、生日月曆與窄手機修正；載入順序依 index.html，後載入樣式覆蓋前者。 */
 /* 串接版補充樣式 */
 #store-select{width:100%;margin-top:6px;padding:10px 12px;border:1px solid #e4d2b2;border-radius:10px;background:#fffdfa;font:inherit;color:inherit}
 #store-select:focus-visible{outline:2px solid #8b6c39;outline-offset:2px}

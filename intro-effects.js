@@ -1,8 +1,10 @@
+// 歡迎頁視覺流程；不處理預約資料或後端連線。
 (() => {
   const intro = document.querySelector('.intro');
   if (!intro) return;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const art = intro.querySelector('.foot-art');
+  // 五個左右交替腳印 → 圓圈進度 → Logo；時間由 CSS 統一控制。
   if (art) {
     art.removeAttribute('aria-hidden');
     art.classList.add('walking-story');
@@ -41,6 +43,7 @@
   booking.inert = true;
   const header = document.querySelector('header');
   const introControls = [...intro.children].filter(element => element !== art);
+  // 開場將動畫置中，Logo 出現後移回版面並恢復其他介面互動。
   function positionOpening() {
     if (!document.body.classList.contains('intro-only') || !art) return;
     const stage = art.querySelector('.journey-stage');
@@ -74,6 +77,7 @@
     motion.addEventListener('change', event => { if (event.matches) finishOpening(); });
   }
   let entering = false;
+  // 單次啟動：火花元素會自動清除，轉場後將焦點移到表單標題。
   start.addEventListener('click', async event => {
     if (entering) return;
     entering = true;
